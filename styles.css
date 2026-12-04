@@ -1966,3 +1966,27 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 }
 .search input { width:210px }
 @media(max-width:680px) { .search input { width:100% } }
+
+/* SVG icons (replace text arrows that iOS renders as emoji) */
+.icon {
+  width:1em;
+  height:1em;
+  flex:none;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vertical-align:-.14em;
+  pointer-events:none
+}
+.icon-fill { fill:currentColor; stroke:none }
+.dark-button span,.request-trigger span { display:inline-grid; place-items:center }
+.dark-button span .icon,.request-trigger span .icon { width:16px; height:16px }
+.carousel-arrow .icon { width:19px; height:19px }
+.transport-button .icon { width:15px; height:15px }
+.play-toggle .icon { width:17px; height:17px }
+.player-track-button .icon { width:13px; height:13px }
+.preview-source .icon,.topline .icon { width:1.1em; height:1.1em }
+.search span { display:grid; place-items:center }
+.search span .icon { width:20px; height:20px }

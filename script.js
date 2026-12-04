@@ -1,3 +1,4 @@
+const ICONS={ur:'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>',play:'<svg class="icon icon-fill" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg class="icon icon-fill" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'};
 const products = [
   {id:1,artist:'MILES DAVIS',title:'Kind of Blue',price:18900,category:'Классика',tag:'ВЫБОР SIDE B',format:'LP · 180 g',image:'https://images.unsplash.com/photo-1603048588665-791ca8aea617?auto=format&fit=crop&w=800&q=85'},
   {id:2,artist:'THE CURE',title:'Disintegration',price:22900,category:'Новинки',tag:'НОВИНКА',format:'2LP · Gatefold',image:'https://upload.wikimedia.org/wikipedia/en/thumb/b/b8/CureDisintegration.jpg/500px-CureDisintegration.jpg'},
@@ -73,7 +74,7 @@ function setPlaybackControlsEnabled(enabled){
   nextTrackButton.disabled=!canPlay||activePreviewTracks.length<2;
 }
 function setPlaybackButton(isPlaying){
-  togglePlayback.textContent=isPlaying?'Ⅱ':'▶';
+  togglePlayback.innerHTML=isPlaying?ICONS.pause:ICONS.play;
   togglePlayback.setAttribute('aria-label',isPlaying?'Пауза':'Воспроизвести');
 }
 function clearCurrentPreview(){
@@ -100,7 +101,7 @@ function resetTurntable(){
   deckShouldSpin=false;
   turntableDeck.classList.remove('is-setting','is-placed','is-spinning','is-armed');
   putOnTurntable.disabled=false;
-  putOnTurntable.innerHTML='Поставить на проигрыватель <span>↗</span>';
+  putOnTurntable.innerHTML='Поставить на проигрыватель <span>'+ICONS.ur+'</span>';
   turntableState.textContent='Ждёт пластинку';
 }
 function finishDeckPlacement(){
@@ -150,7 +151,7 @@ function updateTrackList(){
     button.className='player-track-button';
     button.type='button';
     button.dataset.trackIndex=String(index);
-    button.textContent=index===activePreviewIndex&& !previewAudio.paused?'Ⅱ':'▶';
+    button.innerHTML=index===activePreviewIndex&& !previewAudio.paused?ICONS.pause:ICONS.play;
     button.setAttribute('aria-label',`Воспроизвести ${track.trackName}`);
     button.disabled=!supportsApplePreview||failedPreviewUrls.has(track.previewUrl);
     item.append(copy,duration,button);
@@ -450,7 +451,7 @@ function updateVinylSelection(updateInfo=true){
   document.getElementById('carouselCount').textContent=`${String(selectedVinyl+1).padStart(2,'0')} / ${String(count).padStart(2,'0')}`;
   if(!updateInfo)return;
   const albumInfo=[product.year?`Год выпуска: ${product.year}`:'',product.genre?`Жанр: ${product.genre}`:''].filter(Boolean).join(' · ');
-  vinylDetails.innerHTML=`<div class="vinyl-album"><span class="vinyl-artist">${product.artist}</span><h3>${product.title}</h3><p>${albumInfo||product.format}</p></div><div class="vinyl-purchase"><strong>${money(product.price)}</strong><button class="dark-button" type="button" data-vinyl-add="${product.id}">Добавить в корзину <span>↗</span></button></div>`;
+  vinylDetails.innerHTML=`<div class="vinyl-album"><span class="vinyl-artist">${product.artist}</span><h3>${product.title}</h3><p>${albumInfo||product.format}</p></div><div class="vinyl-purchase"><strong>${money(product.price)}</strong><button class="dark-button" type="button" data-vinyl-add="${product.id}">Добавить в корзину <span>${ICONS.ur}</span></button></div>`;
   syncPlayerAlbum(product);
 }
 function moveVinyl(direction){selectedVinyl=(selectedVinyl+direction+products.length)%products.length;updateVinylSelection()}
@@ -477,11 +478,11 @@ vinylStage.addEventListener('wheel',e=>{if(wheelLocked)return;e.preventDefault()
 document.getElementById('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-quantity]');if(!b)return;const id=b.dataset.quantity;cart[id]=(cart[id]||0)+Number(b.dataset.change);if(cart[id]<=0)delete cart[id];saveCart()});
 document.getElementById('openCart').addEventListener('click',openCart);document.getElementById('closeCart').addEventListener('click',closeCart);document.getElementById('overlay').addEventListener('click',closeCart);
 document.getElementById('checkoutButton').addEventListener('click',()=>{if(!cartCount()){notify('Сначала добавь пластинку в корзину');return}closeCart();document.getElementById('checkoutDialog').showModal()});document.getElementById('closeCheckout').addEventListener('click',()=>document.getElementById('checkoutDialog').close());
-document.getElementById('checkoutForm').addEventListener('submit',async e=>{e.preventDefault();if(!cartCount()){notify('Корзина пуста');return}const form=e.currentTarget;const submit=form.querySelector('[type="submit"]');submit.disabled=true;submit.textContent='Отправляем…';const order={customer:{name:form.customerName.value.trim(),phone:form.phone.value.trim(),city:form.city.value.trim()},comment:form.comment.value.trim(),items:Object.entries(cart).map(([id,quantity])=>{const p=products.find(x=>x.id===Number(id));return{id:p.id,artist:p.artist,title:p.title,price:p.price,quantity}}),total:cartTotal(),currency:'KZT'};try{const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось сохранить заказ');cart={};saveCart();form.reset();document.getElementById('checkoutDialog').close();notify(`Заказ №${data.orderId} сохранён. Скоро свяжемся!`)}catch(err){notify(err.message==='Failed to fetch'?'Сервер не запущен. Запусти npm start.':err.message)}finally{submit.disabled=false;submit.innerHTML='Отправить заказ <span>↗</span>'}});
+document.getElementById('checkoutForm').addEventListener('submit',async e=>{e.preventDefault();if(!cartCount()){notify('Корзина пуста');return}const form=e.currentTarget;const submit=form.querySelector('[type="submit"]');submit.disabled=true;submit.textContent='Отправляем…';const order={customer:{name:form.customerName.value.trim(),phone:form.phone.value.trim(),city:form.city.value.trim()},comment:form.comment.value.trim(),items:Object.entries(cart).map(([id,quantity])=>{const p=products.find(x=>x.id===Number(id));return{id:p.id,artist:p.artist,title:p.title,price:p.price,quantity}}),total:cartTotal(),currency:'KZT'};try{const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось сохранить заказ');cart={};saveCart();form.reset();document.getElementById('checkoutDialog').close();notify(`Заказ №${data.orderId} сохранён. Скоро свяжемся!`)}catch(err){notify(err.message==='Failed to fetch'?'Сервер не запущен. Запусти npm start.':err.message)}finally{submit.disabled=false;submit.innerHTML='Отправить заказ <span>'+ICONS.ur+'</span>'}});
 const requestDialog=document.getElementById('requestDialog');
 document.getElementById('openRequest').addEventListener('click',()=>requestDialog.showModal());
 document.getElementById('closeRequest').addEventListener('click',()=>requestDialog.close());
-document.getElementById('requestForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const submit=form.querySelector('[type=submit]');submit.disabled=true;submit.textContent='Отправляем…';const payload={name:form.elements.name.value.trim(),record:form.elements.record.value.trim(),contact:form.elements.contact.value.trim(),details:form.elements.details.value.trim()};try{const response=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось отправить запрос');form.reset();requestDialog.close();notify(`Запрос ${data.requestId} сохранён. Напишем тебе!`)}catch(err){notify(err.message==='Failed to fetch'?'Сервер не запущен. Запусти npm start.':err.message)}finally{submit.disabled=false;submit.innerHTML='Отправить запрос <span>↗</span>'}});
+document.getElementById('requestForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const submit=form.querySelector('[type=submit]');submit.disabled=true;submit.textContent='Отправляем…';const payload={name:form.elements.name.value.trim(),record:form.elements.record.value.trim(),contact:form.elements.contact.value.trim(),details:form.elements.details.value.trim()};try{const response=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось отправить запрос');form.reset();requestDialog.close();notify(`Запрос ${data.requestId} сохранён. Напишем тебе!`)}catch(err){notify(err.message==='Failed to fetch'?'Сервер не запущен. Запусти npm start.':err.message)}finally{submit.disabled=false;submit.innerHTML='Отправить запрос <span>'+ICONS.ur+'</span>'}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart();if(!document.querySelector('dialog[open]')&&!document.getElementById('cartPanel').classList.contains('open')&&!e.target.matches('input,textarea,select,[contenteditable="true"]')){if(e.key==='ArrowLeft')moveVinyl(-1);if(e.key==='ArrowRight')moveVinyl(1)}});renderProducts();renderCart();
 
 /* Scroll reveal animation */

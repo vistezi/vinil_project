@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-  <div class="topline">Слушай внимательнее. Живи громче. <span>Новые поступления каждую неделю ↗</span>
+  <div class="topline">Слушай внимательнее. Живи громче. <span>Новые поступления каждую неделю <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
   </div>
   <header class="site-header">
   <a class="logo" href="#top" aria-label="SIDE B — на главную">SIDE<span>B</span>
@@ -35,7 +35,7 @@
   <em>держать в руках.</em>
   </h1>
   <p class="hero-text">Пластинки для долгого прослушивания, тихих вечеров и громких открытий.</p>
-  <a class="dark-button" href="#catalog">Исследовать каталог <span>↘</span>
+  <a class="dark-button" href="#catalog">Исследовать каталог <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 8v9H8"/></svg></span>
   </a>
   <div class="hero-foot">
   <span>01 / 03</span>
@@ -71,8 +71,8 @@
   <div class="vinyl-controls" aria-label="Управление каруселью">
   <span>КОЛЛЕКЦИЯ · <span id="carouselCount">01 / 08</span></span>
   <div>
-  <button class="carousel-arrow" id="carouselPrevious" type="button" aria-label="Предыдущая пластинка">←</button>
-  <button class="carousel-arrow" id="carouselNext" type="button" aria-label="Следующая пластинка">→</button>
+  <button class="carousel-arrow" id="carouselPrevious" type="button" aria-label="Предыдущая пластинка"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <button class="carousel-arrow" id="carouselNext" type="button" aria-label="Следующая пластинка"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
   </div>
   <div class="vinyl-stage" id="vinylStage" aria-label="Карусель пластинок. Используйте стрелки клавиатуры для переключения.">
@@ -112,7 +112,7 @@
   <span id="turntableState">Ждёт пластинку</span>
   </div>
   <div class="turntable-controls">
-  <button class="dark-button put-record-button" id="putOnTurntable" type="button">Поставить на проигрыватель <span>↗</span></button>
+  <button class="dark-button put-record-button" id="putOnTurntable" type="button">Поставить на проигрыватель <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span></button>
   <span>DIRECT DRIVE · 33⅓</span>
   </div>
   <span class="deck-screw screw-one"></span>
@@ -133,12 +133,12 @@
   <div>
   <span id="currentTrackTitle">Выбери композицию</span>
   <small id="currentTrackArtist">Официальный preview из iTunes Store</small>
-  <a class="preview-source" id="previewSource" hidden target="_blank" rel="noopener noreferrer">Открыть в Apple Music ↗</a>
+  <a class="preview-source" id="previewSource" hidden target="_blank" rel="noopener noreferrer">Открыть в Apple Music <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
   </div>
   <div class="audio-transport">
-  <button class="transport-button" id="previousTrack" type="button" aria-label="Предыдущий трек" disabled>↶</button>
-  <button class="transport-button play-toggle" id="togglePlayback" type="button" aria-label="Воспроизвести" disabled>▶</button>
-  <button class="transport-button" id="nextTrack" type="button" aria-label="Следующий трек" disabled>↷</button>
+  <button class="transport-button" id="previousTrack" type="button" aria-label="Предыдущий трек" disabled><svg class="icon icon-fill" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg></button>
+  <button class="transport-button play-toggle" id="togglePlayback" type="button" aria-label="Воспроизвести" disabled><svg class="icon icon-fill" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg></button>
+  <button class="transport-button" id="nextTrack" type="button" aria-label="Следующий трек" disabled><svg class="icon icon-fill" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z"/></svg></button>
   </div>
   </div>
   <label class="progress-control">
@@ -179,7 +179,7 @@
   </div>
   <div class="filters">
   <label class="search">
-  <span>⌕</span>
+  <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span>
   <input id="searchInput" type="search" placeholder="Исполнитель или альбом" aria-label="Поиск пластинок">
   </label>
   <select id="sortSelect" aria-label="Сортировка">
@@ -216,7 +216,7 @@
   </h2>
   <p>Напиши, какую пластинку давно ищешь. Проверим наличие у поставщиков и сообщим, что можем сделать.</p>
   </div>
-  <button class="outline-button request-trigger" type="button" id="openRequest">Оставить запрос <span>↗</span>
+  <button class="outline-button request-trigger" type="button" id="openRequest">Оставить запрос <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
   </button>
   </section>
   </main>
@@ -245,7 +245,7 @@
   <span>Итого</span>
   <strong id="cartTotal">0 ₸</strong>
   </div>
-  <button class="dark-button checkout-button" id="checkoutButton">Перейти к оформлению <span>↗</span>
+  <button class="dark-button checkout-button" id="checkoutButton">Перейти к оформлению <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
   </button>
   <small>Оплата и доставка согласуются после отправки заказа.</small>
   </div>
@@ -273,7 +273,7 @@
   <span>Сумма заказа</span>
   <strong id="checkoutTotal">0 ₸</strong>
   </div>
-  <button class="dark-button checkout-button" type="submit">Отправить заказ <span>↗</span>
+  <button class="dark-button checkout-button" type="submit">Отправить заказ <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
   </button>
   <p class="privacy-note">Демо-проект: заказ сохранится локально в JSON на сервере. Онлайн-оплата не подключена.</p>
   </form>
@@ -297,7 +297,7 @@
   <label>Дополнительно <textarea name="details" maxlength="700" rows="3" placeholder="Цвет винила, состояние, бюджет…">
   </textarea>
   </label>
-  <button class="dark-button checkout-button" type="submit">Отправить запрос <span>↗</span>
+  <button class="dark-button checkout-button" type="submit">Отправить запрос <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
   </button>
   <p class="privacy-note">Заявка сохранится в базе магазина. Мы используем контакты только для ответа по этому запросу.</p>
   </form>
