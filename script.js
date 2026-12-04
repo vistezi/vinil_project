@@ -479,7 +479,93 @@ vinylStage.addEventListener('wheel',e=>{if(wheelLocked)return;e.preventDefault()
 document.getElementById('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-quantity]');if(!b)return;const id=b.dataset.quantity;cart[id]=(cart[id]||0)+Number(b.dataset.change);if(cart[id]<=0)delete cart[id];saveCart()});
 document.getElementById('openCart').addEventListener('click',openCart);document.getElementById('closeCart').addEventListener('click',closeCart);document.getElementById('overlay').addEventListener('click',closeCart);
 document.getElementById('checkoutButton').addEventListener('click',()=>{if(!cartCount()){notify('Сначала добавь пластинку в корзину');return}closeCart();document.getElementById('checkoutDialog').showModal()});document.getElementById('closeCheckout').addEventListener('click',()=>document.getElementById('checkoutDialog').close());
-document.getElementById('checkoutForm').addEventListener('submit',async e=>{e.preventDefault();if(!cartCount()){notify('Корзина пуста');return}const form=e.currentTarget;const submit=form.querySelector('[type="submit"]');submit.disabled=true;submit.textContent='Отправляем…';const order={customer:{name:form.customerName.value.trim(),phone:form.phone.value.trim(),city:form.city.value.trim()},comment:form.comment.value.trim(),items:Object.entries(cart).map(([id,quantity])=>{const p=products.find(x=>x.id===Number(id));return{id:p.id,artist:p.artist,title:p.title,price:p.price,quantity}}),total:cartTotal(),currency:'KZT'};try{const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось сохранить заказ');cart={};saveCart();form.reset();document.getElementById('checkoutDialog').close();notify(`Заказ №${data.orderId} сохранён. Скоро свяжемся!`)}catch(err){notify(err.message==='Failed to fetch'?'Сервер не запущен. Запусти npm start.':err.message)}finally{submit.disabled=false;submit.innerHTML='Отправить заказ <span>'+ICONS.ur+'</span>'}});
+
+/* Checkout validation: strict name, city and phone (+7 777 123 45 67) */
+const NAME_RE=/^\p{L}[\p{L}\s'’-]*$/u;
+const CITY_RE=/^\p{L}[\p{L}\s.'’-]*$/u;
+function phoneDigits(raw){
+  let digits=String(raw).replace(/\D/g,'');
+  const hasPlus=String(raw).trim().startsWith('+');
+  if(hasPlus&&digits.startsWith('7'))digits=digits.slice(1);
+  if(digits.startsWith('8'))digits=digits.slice(1);
+  else if(digits.length>10&&digits.startsWith('7'))digits=digits.slice(1);
+  return digits.slice(0,10);
+}
+function formatPhone(digits){
+  if(!digits)return '';
+  const parts=[digits.slice(0,3),digits.slice(3,6),digits.slice(6,8),digits.slice(8,10)].filter(Boolean);
+  return '+7 '+parts.join(' ');
+}
+function checkName(value){
+  const v=value.replace(/\s+/g,' ').trim();
+  if(v.length<2)return 'Введи имя, минимум 2 буквы';
+  if(v.length>60)return 'Имя слишком длинное';
+  if(!NAME_RE.test(v))return 'Имя может содержать только буквы, пробел и дефис';
+  return '';
+}
+function checkPhone(value){
+  const digits=phoneDigits(value);
+  if(!digits)return 'Введи номер телефона';
+  if(digits.length<10)return 'Номер неполный: нужно 10 цифр после +7';
+  if(!/^[79]/.test(digits))return 'Мобильный номер начинается с 7 или 9, например +7 777 123 45 67';
+  if(/^(\d)\1+$/.test(digits))return 'Проверь номер: похоже на случайные цифры';
+  return '';
+}
+function checkCity(value){
+  const v=value.replace(/\s+/g,' ').trim();
+  if(v.length<2)return 'Введи город, минимум 2 буквы';
+  if(v.length>60)return 'Название города слишком длинное';
+  if(!CITY_RE.test(v))return 'Город может содержать только буквы, пробел и дефис';
+  return '';
+}
+const checkoutChecks={customerName:checkName,phone:checkPhone,city:checkCity};
+function showFieldError(input,message){
+  const label=input.closest('label');
+  let note=label.querySelector('.field-error');
+  if(message){
+    if(!note){note=document.createElement('p');note.className='field-error';note.id=input.name+'Error';note.setAttribute('role','alert');label.appendChild(note)}
+    note.textContent=message;
+    input.setAttribute('aria-invalid','true');
+    input.setAttribute('aria-errormessage',note.id);
+  }else{
+    if(note)note.remove();
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-errormessage');
+  }
+}
+function validateField(input){
+  const message=checkoutChecks[input.name](input.value);
+  showFieldError(input,message);
+  return !message;
+}
+(function(){
+  const form=document.getElementById('checkoutForm');
+  const phone=form.elements.phone;
+  phone.addEventListener('focus',()=>{if(!phone.value){phone.value='+7 ';requestAnimationFrame(()=>phone.setSelectionRange(3,3))}});
+  phone.addEventListener('blur',()=>{if(phone.value.trim()==='+7')phone.value=''});
+  phone.addEventListener('input',()=>{
+    const caret=phone.selectionStart??phone.value.length;
+    const digitsBefore=phoneDigits(phone.value.slice(0,caret)).length;
+    const formatted=formatPhone(phoneDigits(phone.value))||(phone.value.trim()?'+7 ':'');
+    phone.value=formatted;
+    let position=0,seen=0;
+    while(position<formatted.length&&seen<digitsBefore){if(/\d/.test(formatted[position])&&position>=3)seen++;position++}
+    if(!digitsBefore)position=formatted.length;
+    phone.setSelectionRange(position,position);
+    if(phone.hasAttribute('aria-invalid'))validateField(phone);
+  });
+  ['customerName','city'].forEach(name=>{
+    const input=form.elements[name];
+    input.addEventListener('input',()=>{if(input.hasAttribute('aria-invalid'))validateField(input)});
+  });
+  Object.keys(checkoutChecks).forEach(name=>form.elements[name].addEventListener('blur',e=>{if(e.target.value.trim()&&e.target.value.trim()!=='+7')validateField(e.target)}));
+  form.addEventListener('reset',()=>Object.keys(checkoutChecks).forEach(name=>showFieldError(form.elements[name],'')));
+  form.addEventListener('submit',e=>{
+    const invalid=Object.keys(checkoutChecks).map(name=>form.elements[name]).filter(input=>!validateField(input));
+    if(invalid.length){e.preventDefault();e.stopImmediatePropagation();invalid[0].focus()}
+  },true);
+})();
+document.getElementById('checkoutForm').addEventListener('submit',async e=>{e.preventDefault();if(!cartCount()){notify('Корзина пуста');return}const form=e.currentTarget;const submit=form.querySelector('[type="submit"]');submit.disabled=true;submit.textContent='Отправляем…';const order={customer:{name:form.customerName.value.replace(/\s+/g,' ').trim(),phone:formatPhone(phoneDigits(form.phone.value)),city:form.city.value.replace(/\s+/g,' ').trim()},comment:form.comment.value.trim(),items:Object.entries(cart).map(([id,quantity])=>{const p=products.find(x=>x.id===Number(id));return{id:p.id,artist:p.artist,title:p.title,price:p.price,quantity}}),total:cartTotal(),currency:'KZT'};try{const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось сохранить заказ');cart={};saveCart();form.reset();document.getElementById('checkoutDialog').close();notify(`Заказ №${data.orderId} сохранён. Скоро свяжемся!`)}catch(err){notify(err.message==='Failed to fetch'?'Сервер не запущен. Запусти npm start.':err.message)}finally{submit.disabled=false;submit.innerHTML='Отправить заказ <span>'+ICONS.ur+'</span>'}});
 const requestDialog=document.getElementById('requestDialog');
 document.getElementById('openRequest').addEventListener('click',()=>requestDialog.showModal());
 document.getElementById('closeRequest').addEventListener('click',()=>requestDialog.close());

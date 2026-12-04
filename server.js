@@ -246,6 +246,25 @@ async function handleNewRequest(request, response) {
   }
 }
 
+// Строгая проверка данных клиента
+function isValidPersonName(value) {
+  return value.length >= 2 && value.length <= 60 && /^\p{L}[\p{L}\s'’-]*$/u.test(value);
+}
+
+function isValidCity(value) {
+  return value.length >= 2 && value.length <= 60 && /^\p{L}[\p{L}\s.'’-]*$/u.test(value);
+}
+
+// Возвращает телефон в виде «+7 777 123 45 67» или '' если номер некорректен
+function normalizePhone(raw) {
+  let digits = String(raw || '').replace(/\D/g, '');
+
+  if (digits.length === 11 && /^[78]/.test(digits)) digits = digits.slice(1);
+  if (digits.length !== 10 || !/^[79]/.test(digits) || /^(\d)\1+$/.test(digits)) return '';
+
+  return `+7 ${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6, 8)} ${digits.slice(8)}`;
+}
+
 // Обработка нового заказа
 async function handleNewOrder(request, response) {
   try {
@@ -255,19 +274,22 @@ async function handleNewOrder(request, response) {
     const customer = data.customer || {};
     const items = Array.isArray(data.items) ? data.items : [];
 
-    const name = String(customer.name || '').trim();
-    const phone = String(customer.phone || '').trim();
-    const city = String(customer.city || '').trim();
+    const name = String(customer.name || '').replace(/\s+/g, ' ').trim();
+    const city = String(customer.city || '').replace(/\s+/g, ' ').trim();
+    const phone = normalizePhone(customer.phone);
 
-    if (
-      name.length < 2 ||
-      phone.length < 5 ||
-      city.length < 2 ||
-      items.length === 0
-    ) {
-      sendJson(response, 400, {
-        error: 'Заполни имя, телефон, город и корзину',
-      });
+    const customerError = !isValidPersonName(name)
+      ? 'Имя: только буквы, пробел и дефис, от 2 до 60 символов'
+      : !phone
+        ? 'Телефон: нужен номер в формате +7 777 123 45 67'
+        : !isValidCity(city)
+          ? 'Город: только буквы, пробел и дефис, от 2 до 60 символов'
+          : items.length === 0
+            ? 'Корзина пуста'
+            : '';
+
+    if (customerError) {
+      sendJson(response, 400, { error: customerError });
       return;
     }
 
@@ -334,9 +356,9 @@ async function handleNewOrder(request, response) {
       createdAt: new Date().toISOString(),
       status: 'new',
       customer: {
-        name: name.slice(0, 80),
-        phone: phone.slice(0, 30),
-        city: city.slice(0, 80),
+        name,
+        phone,
+        city,
       },
       comment: String(data.comment || '').trim().slice(0, 500),
       items: cleanItems,

@@ -251,7 +251,7 @@
   </div>
   </aside>
   <dialog id="checkoutDialog" class="checkout-dialog">
-  <form id="checkoutForm">
+  <form id="checkoutForm" novalidate>
   <div class="dialog-head">
   <div>
   <p class="eyebrow">ПОСЛЕДНИЙ ШАГ</p>
@@ -260,11 +260,12 @@
   <button type="button" class="close-button" id="closeCheckout" aria-label="Закрыть">×</button>
   </div>
   <p class="dialog-description">Оставь контакты — мы свяжемся, чтобы подтвердить наличие и способ доставки.</p>
-  <label>Имя<input name="customerName" required minlength="2" maxlength="80" placeholder="Как к тебе обращаться">
+  <label>Имя<input name="customerName" required minlength="2" maxlength="60" autocomplete="name" autocapitalize="words" placeholder="Имя и фамилия">
   </label>
-  <label>Телефон<input name="phone" required type="tel" maxlength="30" placeholder="+7 777 000 00 00">
+  <label>Телефон<input name="phone" required type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="+7 777 123 45 67" aria-describedby="phoneHint">
+  <small class="field-hint" id="phoneHint">Только номер из 10 цифр, пробелы расставим сами</small>
   </label>
-  <label>Город<input name="city" required maxlength="80" placeholder="Город доставки">
+  <label>Город<input name="city" required minlength="2" maxlength="60" autocomplete="address-level2" autocapitalize="words" placeholder="Город доставки">
   </label>
   <label>Комментарий <textarea name="comment" maxlength="500" rows="3" placeholder="Удобное время, пожелания…">
   </textarea>
