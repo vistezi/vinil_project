@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>SIDE B: админка</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<main class="login" id="loginView">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <h1 class="logo">SIDE<span>B</span> <small>админка</small></h1>
+    <label>Логин
+      <input name="username" autocomplete="username" required value="admin">
+    </label>
+    <label>Пароль
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn btn-primary" type="submit">Войти</button>
+    <p class="form-error" id="loginError" role="alert"></p>
+  </form>
+</main>
+
+<div id="appView" hidden>
+  <header class="bar">
+    <h1 class="logo">SIDE<span>B</span> <small>админка</small></h1>
+    <nav class="tabs" aria-label="Разделы админки">
+      <button class="tab active" type="button" data-tab="products">Пластинки</button>
+      <button class="tab" type="button" data-tab="orders">Заказы <span class="count" id="ordersBadge" hidden></span></button>
+      <button class="tab" type="button" data-tab="requests">Заявки <span class="count" id="requestsBadge" hidden></span></button>
+    </nav>
+    <div class="bar-actions">
+      <a class="btn" href="/" target="_blank" rel="noopener">Открыть сайт</a>
+      <button class="btn" type="button" id="logoutButton">Выйти</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section id="tab-products">
+      <div class="toolbar">
+        <input class="search" id="productSearch" type="search" placeholder="Поиск по исполнителю или названию" aria-label="Поиск">
+        <button class="btn btn-primary" type="button" id="addProduct">Добавить пластинку</button>
+      </div>
+      <p class="hint" id="productsSummary"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Обложка</th><th>Исполнитель</th><th>Название</th><th>Категория</th><th class="num">Цена</th><th>Статус</th><th>Действия</th></tr>
+          </thead>
+          <tbody id="productRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-orders" hidden>
+      <div class="toolbar">
+        <select id="orderFilter" aria-label="Фильтр по статусу"></select>
+        <a class="btn" href="/api/admin/orders.csv" id="exportOrders">Скачать CSV</a>
+      </div>
+      <div class="list" id="orderList"></div>
+    </section>
+
+    <section id="tab-requests" hidden>
+      <div class="toolbar">
+        <select id="requestFilter" aria-label="Фильтр по статусу"></select>
+      </div>
+      <div class="list" id="requestList"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="productDialog" class="dialog">
+  <form id="productForm">
+    <div class="dialog-head">
+      <h2 id="productDialogTitle">Пластинка</h2>
+      <button class="icon-btn" type="button" id="closeProductDialog" aria-label="Закрыть">×</button>
+    </div>
+    <div class="grid-2">
+      <label>Исполнитель<input name="artist" required maxlength="100"></label>
+      <label>Название<input name="title" required maxlength="120"></label>
+      <label>Цена, ₸<input name="price" type="number" min="1" step="1" required></label>
+      <label>Категория<select name="category" required></select></label>
+      <label>Формат<input name="format" maxlength="60" placeholder="LP · 180 g"></label>
+      <label>Тег на карточке<input name="tag" maxlength="40" placeholder="Новинка"></label>
+      <label>Год<input name="year" type="number" min="1900" max="2100" step="1"></label>
+      <label>Жанр<input name="genre" maxlength="40"></label>
+    </div>
+    <div class="image-field">
+      <img id="imagePreview" alt="" width="96" height="96">
+      <div>
+        <label>Обложка: ссылка https или загрузка файла
+          <input name="image" required maxlength="500" placeholder="https://...">
+        </label>
+        <label class="file-label">Загрузить файл (JPG, PNG, WebP, до 5 МБ)
+          <input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp">
+        </label>
+      </div>
+    </div>
+    <div class="checks">
+      <label class="check"><input type="checkbox" name="soldOut"> Нет в наличии (видна, но не продаётся)</label>
+      <label class="check"><input type="checkbox" name="hidden"> Скрыть с сайта</label>
+    </div>
+    <p class="form-error" id="productError" role="alert"></p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="cancelProduct">Отмена</button>
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="admin.js"></script>
+</body>
+</html>

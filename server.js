@@ -34,7 +34,10 @@ const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, 'data');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const REQUESTS_FILE = path.join(DATA_DIR, 'requests.json');
+const PRODUCTS_FILE = path.join(DATA_DIR, 'products.json');
+const UPLOADS_DIR = path.join(ROOT, 'uploads');
 const PORT = Number(process.env.PORT) || 3000;
+const adminApi = require('./admin-server');
 
 
 async function sendTelegramMessage(message) {
@@ -154,6 +157,7 @@ function sendJson(response, statusCode, data) {
   response.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
   });
 
   response.end(JSON.stringify(data));
@@ -267,28 +271,48 @@ async function handleNewOrder(request, response) {
       return;
     }
 
-    const cleanItems = items.map((item) => ({
-      id: Number(item.id),
-      artist: String(item.artist || '').slice(0, 100),
-      title: String(item.title || '').slice(0, 120),
-      price: Number(item.price),
-      quantity: Number(item.quantity),
-    }));
+    const catalog = readJson(PRODUCTS_FILE);
+    const cleanItems = [];
 
-    const hasInvalidItem = cleanItems.some((item) => (
-      !Number.isInteger(item.id) ||
-      !Number.isFinite(item.price) ||
-      item.price <= 0 ||
-      !Number.isInteger(item.quantity) ||
-      item.quantity < 1 ||
-      item.quantity > 50
-    ));
+    for (const item of items) {
+      const id = Number(item.id);
+      const quantity = Number(item.quantity);
 
-    if (hasInvalidItem) {
-      sendJson(response, 400, {
-        error: 'Некорректные товары в заказе',
+      if (
+        !Number.isInteger(id) ||
+        !Number.isInteger(quantity) ||
+        quantity < 1 ||
+        quantity > 50
+      ) {
+        sendJson(response, 400, {
+          error: 'Некорректные товары в заказе',
+        });
+        return;
+      }
+
+      const product = catalog.find((entry) => entry.id === id);
+
+      if (!product || product.hidden) {
+        sendJson(response, 400, {
+          error: 'Одна из пластинок больше недоступна. Обнови страницу.',
+        });
+        return;
+      }
+
+      if (product.soldOut) {
+        sendJson(response, 400, {
+          error: `Пластинки «${product.title}» сейчас нет в наличии. Убери её из корзины.`,
+        });
+        return;
+      }
+
+      cleanItems.push({
+        id,
+        artist: product.artist,
+        title: product.title,
+        price: product.price,
+        quantity,
       });
-      return;
     }
 
     const total = cleanItems.reduce(
@@ -344,51 +368,123 @@ async function handleNewOrder(request, response) {
   }
 }
 
-// Отображение страниц сайта
-function servePage(request, response) {
-  let pagePath = decodeURIComponent(
-    (request.url || '/').split('?')[0]
-  );
+// Отображение страниц сайта: отдаём только файлы из белого списка.
+// .env, data/, server.js и прочее снаружи недоступны.
+const PUBLIC_FILES = {
+  '/': 'index.html',
+  '/index.html': 'index.html',
+  '/styles.css': 'styles.css',
+  '/script.js': 'script.js',
+  '/admin': 'admin.html',
+  '/admin/': 'admin.html',
+  '/admin.html': 'admin.html',
+  '/admin.css': 'admin.css',
+  '/admin.js': 'admin.js',
+};
+const UPLOAD_PATTERN = /^\/uploads\/[a-f0-9]{32}\.(jpg|png|webp)$/;
+const imageTypes = {
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+};
+const ADMIN_CSP = [
+  "default-src 'self'",
+  "img-src 'self' https: data:",
+  "style-src 'self'",
+  "script-src 'self'",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+].join('; ');
 
-  if (pagePath === '/') {
-    pagePath = '/index.html';
+function notFound(response) {
+  response.writeHead(404, {
+    'Content-Type': 'text/plain; charset=utf-8',
+  });
+  response.end('Страница не найдена');
+}
+
+function servePage(request, response) {
+  let pagePath;
+
+  try {
+    pagePath = decodeURIComponent((request.url || '/').split('?')[0]);
+  } catch (error) {
+    notFound(response);
+    return;
   }
 
-  const filePath = path.resolve(ROOT, `.${pagePath}`);
+  const headers = {
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'same-origin',
+  };
+  let filePath;
 
-  if (!filePath.startsWith(`${ROOT}${path.sep}`)) {
-    response.writeHead(403);
-    response.end('Forbidden');
+  if (Object.prototype.hasOwnProperty.call(PUBLIC_FILES, pagePath)) {
+    const fileName = PUBLIC_FILES[pagePath];
+    filePath = path.join(ROOT, fileName);
+    headers['Content-Type'] = mimeTypes[path.extname(fileName)];
+
+    if (fileName.startsWith('admin')) {
+      headers['Cache-Control'] = 'no-store';
+    }
+
+    if (fileName === 'admin.html') {
+      headers['Content-Security-Policy'] = ADMIN_CSP;
+      headers['X-Frame-Options'] = 'DENY';
+      headers['X-Robots-Tag'] = 'noindex';
+    }
+  } else if (UPLOAD_PATTERN.test(pagePath)) {
+    filePath = path.join(UPLOADS_DIR, path.basename(pagePath));
+    headers['Content-Type'] = imageTypes[path.extname(pagePath)];
+    headers['Cache-Control'] = 'public, max-age=86400';
+  } else {
+    notFound(response);
     return;
   }
 
   fs.readFile(filePath, (error, content) => {
     if (error) {
-      response.writeHead(404, {
-        'Content-Type': 'text/plain; charset=utf-8',
-      });
-
-      response.end('Страница не найдена');
+      notFound(response);
       return;
     }
 
-    const contentType =
-      mimeTypes[path.extname(filePath)] ||
-      'application/octet-stream';
-
-    response.writeHead(200, {
-      'Content-Type': contentType,
-      'X-Content-Type-Options': 'nosniff',
-    });
-
-    response.end(
-      request.method === 'HEAD' ? undefined : content
-    );
+    response.writeHead(200, headers);
+    response.end(request.method === 'HEAD' ? undefined : content);
   });
 }
 
 // Запуск сервера
+const adminHelpers = {
+  sendJson,
+  readJson,
+  saveJson,
+  PRODUCTS_FILE,
+  ORDERS_FILE,
+  REQUESTS_FILE,
+  UPLOADS_DIR,
+};
+
 const server = http.createServer((request, response) => {
+  const pathname = (request.url || '/').split('?')[0];
+
+  if (pathname.startsWith('/api/admin/')) {
+    adminApi.handle(request, response, pathname, adminHelpers).catch((error) => {
+      console.error('Admin error:', error);
+      if (!response.headersSent) {
+        sendJson(response, 500, { error: 'Ошибка сервера' });
+      }
+    });
+    return;
+  }
+
+  if (request.method === 'GET' && pathname === '/api/products') {
+    const visible = readJson(PRODUCTS_FILE).filter((product) => !product.hidden);
+    sendJson(response, 200, { products: visible });
+    return;
+  }
+
   if (
     request.method === 'POST' &&
     request.url === '/api/requests'

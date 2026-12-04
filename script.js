@@ -1,5 +1,5 @@
 const ICONS={ur:'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>',play:'<svg class="icon icon-fill" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg class="icon icon-fill" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'};
-const products = [
+const FALLBACK_PRODUCTS = [
   {id:1,artist:'MILES DAVIS',title:'Kind of Blue',price:18900,category:'Классика',tag:'ВЫБОР SIDE B',format:'LP · 180 g',image:'https://images.unsplash.com/photo-1603048588665-791ca8aea617?auto=format&fit=crop&w=800&q=85'},
   {id:2,artist:'THE CURE',title:'Disintegration',price:22900,category:'Новинки',tag:'НОВИНКА',format:'2LP · Gatefold',image:'https://upload.wikimedia.org/wikipedia/en/thumb/b/b8/CureDisintegration.jpg/500px-CureDisintegration.jpg'},
   {id:3,artist:'NIRVANA',title:'Nevermind',price:20500,category:'Классика',tag:'КУЛЬТОВОЕ',format:'LP · Reissue',image:'https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?auto=format&fit=crop&w=800&q=85'},
@@ -11,6 +11,8 @@ const products = [
   {id:9,artist:'QUEEN',title:'The Game',year:1980,genre:'Rock',price:22900,category:'Классика',tag:'КУЛЬТОВОЕ',format:'LP · Reissue',image:'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/0e/93/88/0e9388c0-c842-56dc-311c-417e9c07db85/602527717517.jpg/600x600bb.jpg'},
   {id:10,artist:'THE BEATLES',title:'Abbey Road',year:1969,genre:'Rock',price:24900,category:'Классика',tag:'КУЛЬТОВОЕ',format:'LP · Reissue',image:'https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/df/db/61/dfdb615d-47f8-06e9-9533-b96daccc029f/18UMGIM31076.rgb.jpg/600x600bb.jpg'}
 ];
+const products = [];
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = value => new Intl.NumberFormat('ru-RU').format(value) + ' ₸';
 let cart = JSON.parse(localStorage.getItem('sideb-cart') || '{}');
 let activeCategory = 'Все';
@@ -22,7 +24,7 @@ let toastTimer;
 function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2400)}
 function saveCart(){localStorage.setItem('sideb-cart',JSON.stringify(cart));renderCart();}
 function filteredProducts(){let term=searchInput.value.trim().toLowerCase();let list=products.filter(p=>(activeCategory==='Все'||p.category===activeCategory)&&`${p.artist} ${p.title} ${p.category}`.toLowerCase().includes(term));switch(sortSelect.value){case'price-up':list.sort((a,b)=>a.price-b.price);break;case'price-down':list.sort((a,b)=>b.price-a.price);break;case'name':list.sort((a,b)=>a.title.localeCompare(b.title));}return list}
-function renderProducts(){const list=filteredProducts();grid.innerHTML=list.map(p=>`<article class="product-card"><div class="product-image"><img src="${p.image}" alt="Обложка пластинки ${p.artist} — ${p.title}" loading="lazy"><span class="product-tag">${p.tag}</span><button class="quick-add" data-add="${p.id}" aria-label="Добавить ${p.title} в корзину">+</button></div><div class="product-artist">${p.artist}</div><div class="product-meta"><div><h3 class="product-title">${p.title}</h3><div class="product-format">${p.format}</div></div><div class="product-price">${money(p.price)}</div></div></article>`).join('');document.getElementById('resultsCount').textContent=`${list.length} ПОЗИЦИЙ`;document.getElementById('emptyState').hidden=list.length!==0;}
+function renderProducts(){const list=filteredProducts();grid.innerHTML=list.map(p=>`<article class="product-card"><div class="product-image"><img src="${esc(p.image)}" alt="Обложка пластинки ${esc(p.artist)} — ${esc(p.title)}" loading="lazy"><span class="product-tag">${esc(p.tag)}</span><button class="quick-add" data-add="${p.id}" aria-label="Добавить ${esc(p.title)} в корзину"${p.soldOut?' disabled':''}>+</button></div><div class="product-artist">${esc(p.artist)}</div><div class="product-meta"><div><h3 class="product-title">${esc(p.title)}</h3><div class="product-format">${esc(p.format)}</div></div><div class="product-price">${money(p.price)}</div></div></article>`).join('');document.getElementById('resultsCount').textContent=`${list.length} ПОЗИЦИЙ`;document.getElementById('emptyState').hidden=list.length!==0;}
 function addToCart(id){cart[id]=(cart[id]||0)+1;saveCart();notify('Добавлено в твою подборку');}
 const vinylTrack=document.getElementById('vinylTrack');
 const vinylDetails=document.getElementById('vinylDetails');
@@ -429,7 +431,7 @@ previewAudio.addEventListener('error',()=>{
 });
 
 function renderVinyls(){
-  vinylTrack.innerHTML=products.map((p,index)=>`<button class="vinyl-cover" type="button" data-vinyl="${index}" aria-label="Выбрать ${p.artist} — ${p.title}"><span class="vinyl-disc" aria-hidden="true"></span><img src="${p.image}" alt="" loading="lazy"></button>`).join('');
+  vinylTrack.innerHTML=products.map((p,index)=>`<button class="vinyl-cover" type="button" data-vinyl="${index}" aria-label="Выбрать ${esc(p.artist)} — ${esc(p.title)}"><span class="vinyl-disc" aria-hidden="true"></span><img src="${esc(p.image)}" alt="" loading="lazy"></button>`).join('');
   updateVinylSelection();
 }
 function updateVinylSelection(updateInfo=true){
@@ -451,16 +453,15 @@ function updateVinylSelection(updateInfo=true){
   document.getElementById('carouselCount').textContent=`${String(selectedVinyl+1).padStart(2,'0')} / ${String(count).padStart(2,'0')}`;
   if(!updateInfo)return;
   const albumInfo=[product.year?`Год выпуска: ${product.year}`:'',product.genre?`Жанр: ${product.genre}`:''].filter(Boolean).join(' · ');
-  vinylDetails.innerHTML=`<div class="vinyl-album"><span class="vinyl-artist">${product.artist}</span><h3>${product.title}</h3><p>${albumInfo||product.format}</p></div><div class="vinyl-purchase"><strong>${money(product.price)}</strong><button class="dark-button" type="button" data-vinyl-add="${product.id}">Добавить в корзину <span>${ICONS.ur}</span></button></div>`;
+  vinylDetails.innerHTML=`<div class="vinyl-album"><span class="vinyl-artist">${esc(product.artist)}</span><h3>${esc(product.title)}</h3><p>${esc(albumInfo||product.format)}</p></div><div class="vinyl-purchase"><strong>${money(product.price)}</strong><button class="dark-button" type="button" data-vinyl-add="${product.id}"${product.soldOut?' disabled':''}>${product.soldOut?'Нет в наличии':'Добавить в корзину'}</button></div>`;
   syncPlayerAlbum(product);
 }
 function moveVinyl(direction){selectedVinyl=(selectedVinyl+direction+products.length)%products.length;updateVinylSelection()}
-renderVinyls();
 let vinylResizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(vinylResizeTimer);vinylResizeTimer=setTimeout(()=>updateVinylSelection(false),100)});
 function cartCount(){return Object.values(cart).reduce((sum,n)=>sum+n,0)}
 function cartTotal(){return Object.entries(cart).reduce((sum,[id,n])=>sum+(products.find(p=>p.id===Number(id))?.price||0)*n,0)}
-function renderCart(){const count=cartCount(),total=cartTotal();document.getElementById('cartCount').textContent=count;document.getElementById('panelCount').textContent=`(${count})`;document.getElementById('cartTotal').textContent=money(total);document.getElementById('checkoutTotal').textContent=money(total);const items=document.getElementById('cartItems');const entries=Object.entries(cart).filter(([,n])=>n>0);items.innerHTML=entries.length?entries.map(([id,n])=>{const p=products.find(x=>x.id===Number(id));if(!p)return'';return `<div class="cart-row"><img src="${p.image}" alt=""><div><h4>${p.artist} — ${p.title}</h4><p>${money(p.price)}</p><div class="quantity"><button data-quantity="${id}" data-change="-1" aria-label="Уменьшить количество">−</button><span>${n}</span><button data-quantity="${id}" data-change="1" aria-label="Увеличить количество">+</button></div></div><div class="cart-row-price">${money(p.price*n)}</div></div>`}).join(''):'<div class="empty-state">Корзина пока пустая.<br>Пора найти что-нибудь хорошее.</div>';}
+function renderCart(){const count=cartCount(),total=cartTotal();document.getElementById('cartCount').textContent=count;document.getElementById('panelCount').textContent=`(${count})`;document.getElementById('cartTotal').textContent=money(total);document.getElementById('checkoutTotal').textContent=money(total);const items=document.getElementById('cartItems');const entries=Object.entries(cart).filter(([,n])=>n>0);items.innerHTML=entries.length?entries.map(([id,n])=>{const p=products.find(x=>x.id===Number(id));if(!p)return'';return `<div class="cart-row"><img src="${esc(p.image)}" alt=""><div><h4>${esc(p.artist)} — ${esc(p.title)}</h4><p>${money(p.price)}</p><div class="quantity"><button data-quantity="${id}" data-change="-1" aria-label="Уменьшить количество">−</button><span>${n}</span><button data-quantity="${id}" data-change="1" aria-label="Увеличить количество">+</button></div></div><div class="cart-row-price">${money(p.price*n)}</div></div>`}).join(''):'<div class="empty-state">Корзина пока пустая.<br>Пора найти что-нибудь хорошее.</div>';}
 function openCart(){document.getElementById('overlay').hidden=false;document.getElementById('cartPanel').classList.add('open');document.getElementById('cartPanel').setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
 function closeCart(){document.getElementById('overlay').hidden=true;document.getElementById('cartPanel').classList.remove('open');document.getElementById('cartPanel').setAttribute('aria-hidden','true');document.body.style.overflow=''}
 document.getElementById('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.category').forEach(x=>x.classList.toggle('active',x===b));renderProducts()});
@@ -483,7 +484,20 @@ const requestDialog=document.getElementById('requestDialog');
 document.getElementById('openRequest').addEventListener('click',()=>requestDialog.showModal());
 document.getElementById('closeRequest').addEventListener('click',()=>requestDialog.close());
 document.getElementById('requestForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const submit=form.querySelector('[type=submit]');submit.disabled=true;submit.textContent='Отправляем…';const payload={name:form.elements.name.value.trim(),record:form.elements.record.value.trim(),contact:form.elements.contact.value.trim(),details:form.elements.details.value.trim()};try{const response=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось отправить запрос');form.reset();requestDialog.close();notify(`Запрос ${data.requestId} сохранён. Напишем тебе!`)}catch(err){notify(err.message==='Failed to fetch'?'Сервер не запущен. Запусти npm start.':err.message)}finally{submit.disabled=false;submit.innerHTML='Отправить запрос <span>'+ICONS.ur+'</span>'}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart();if(!document.querySelector('dialog[open]')&&!document.getElementById('cartPanel').classList.contains('open')&&!e.target.matches('input,textarea,select,[contenteditable="true"]')){if(e.key==='ArrowLeft')moveVinyl(-1);if(e.key==='ArrowRight')moveVinyl(1)}});renderProducts();renderCart();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart();if(!document.querySelector('dialog[open]')&&!document.getElementById('cartPanel').classList.contains('open')&&!e.target.matches('input,textarea,select,[contenteditable="true"]')){if(e.key==='ArrowLeft')moveVinyl(-1);if(e.key==='ArrowRight')moveVinyl(1)}});bootCatalog();
+async function bootCatalog(){
+  let list=FALLBACK_PRODUCTS;
+  try{
+    const response=await fetch('/api/products',{cache:'no-store',signal:AbortSignal.timeout(4000)});
+    if(response.ok){const data=await response.json();if(Array.isArray(data.products))list=data.products}
+  }catch(error){/* no server (static hosting): keep the built-in catalog */}
+  products.splice(0,products.length,...list);
+  Object.keys(cart).forEach(id=>{if(!products.some(p=>p.id===Number(id)))delete cart[id]});
+  localStorage.setItem('sideb-cart',JSON.stringify(cart));
+  selectedVinyl=0;
+  if(products.length){renderVinyls()}else{vinylDetails.textContent='Каталог пока пуст.'}
+  renderProducts();renderCart();
+}
 
 /* Scroll reveal animation */
 (function () {
