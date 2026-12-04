@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SIDE B — магазин виниловых пластинок и музыкальных находок." />
+  <title>SIDE B — музыка в материальном виде</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+  <div class="topline">Слушай внимательнее. Живи громче. <span>Новые поступления каждую неделю ↗</span>
+  </div>
+  <header class="site-header">
+  <a class="logo" href="#top" aria-label="SIDE B — на главную">SIDE<span>B</span>
+  <i>®</i>
+  </a>
+  <nav class="main-nav" aria-label="Главная навигация">
+  <a href="#catalog">Пластинки</a>
+  <a href="#about">О магазине</a>
+  <a href="#request">Найти редкость</a>
+  </nav>
+  <button class="cart-button" id="openCart" aria-label="Открыть корзину">Корзина <span id="cartCount">0</span>
+  </button>
+  </header>
+  <main id="top">
+  <section class="hero">
+  <div class="hero-copy">
+  <p class="eyebrow">
+  <span class="live-dot">
+  </span> независимый магазин винила</p>
+  <h1>Музыка,<br>которую хочется<br>
+  <em>держать в руках.</em>
+  </h1>
+  <p class="hero-text">Пластинки для долгого прослушивания, тихих вечеров и громких открытий.</p>
+  <a class="dark-button" href="#catalog">Исследовать каталог <span>↘</span>
+  </a>
+  <div class="hero-foot">
+  <span>01 / 03</span>
+  <span>ВЫБРАНО С УХОМ</span>
+  </div>
+  </div>
+  <div class="hero-art" aria-label="Виниловая пластинка на проигрывателе">
+  <div class="art-note note-one">PLAY<br>IT AGAIN</div>
+  <div class="record">
+  <div class="record-label">
+  <span>SIDE<br>B</span>
+  <small>33⅓ RPM</small>
+  </div>
+  </div>
+  <div class="art-note note-two">NEW<br>ARRIVALS<br>
+  <b>2026</b>
+  </div>
+  <div class="hero-sticker">GOOD<br>SOUND<br>ONLY</div>
+  </div>
+  </section>
+  <section class="ticker" aria-label="Фраза магазина">
+  <div>НЕ ПРОСТО ФОНОВАЯ МУЗЫКА ✳ ПЛАСТИНКИ С ХАРАКТЕРОМ ✳ НЕ ПРОСТО ФОНОВАЯ МУЗЫКА ✳ ПЛАСТИНКИ С ХАРАКТЕРОМ ✳</div>
+  </section>
+  <section class="vinyl-section" id="side-b-carousel" aria-labelledby="vinyl-title">
+  <div class="vinyl-heading">
+  <div>
+  <p class="eyebrow">СЕЙЧАС НА СТОРОНЕ B</p>
+  <h2 id="vinyl-title">SIDE B — <em>ВЫБЕРИ СВОЮ ПЛАСТИНКУ</em></h2>
+  </div>
+  <p>Прокручивай коллекцию, выбирай любимые альбомы и открывай для себя новую музыку.</p>
+  </div>
+  <div class="vinyl-carousel">
+  <div class="vinyl-controls" aria-label="Управление каруселью">
+  <span>КОЛЛЕКЦИЯ · <span id="carouselCount">01 / 08</span></span>
+  <div>
+  <button class="carousel-arrow" id="carouselPrevious" type="button" aria-label="Предыдущая пластинка">←</button>
+  <button class="carousel-arrow" id="carouselNext" type="button" aria-label="Следующая пластинка">→</button>
+  </div>
+  </div>
+  <div class="vinyl-stage" id="vinylStage" aria-label="Карусель пластинок. Используйте стрелки клавиатуры для переключения.">
+  <div class="vinyl-track" id="vinylTrack"></div>
+  <span class="stage-caption" aria-hidden="true">СЛУШАЙ СВОЮ СТОРОНУ</span>
+  </div>
+  <div class="vinyl-details" id="vinylDetails" aria-live="polite"></div>
+  </div>
+  </section>
+  <section class="turntable-section" id="turntable" aria-labelledby="turntable-title">
+  <div class="turntable-heading">
+  <div>
+  <p class="eyebrow">SIDE B / LISTENING ROOM</p>
+  <h2 id="turntable-title">Поставь любимую<br><em>на сторону B.</em></h2>
+  </div>
+  <p>Выбери пластинку в карусели, поставь её на проигрыватель и послушай официальный фрагмент.</p>
+  </div>
+  <div class="turntable-layout">
+  <div class="turntable-deck" id="turntableDeck" aria-label="Виртуальный виниловый проигрыватель">
+  <div class="turntable-topline">
+  <span class="turntable-logo">SIDE B <i>STEREO</i></span>
+  <span class="turntable-speed">33⅓ RPM <i></i></span>
+  </div>
+  <div class="turntable-platter" aria-hidden="true">
+  <div class="turntable-record" id="turntableRecord">
+  <span class="record-grooves"></span>
+  <img class="turntable-label" id="turntableLabel" alt="">
+  <span class="turntable-spindle"></span>
+  </div>
+  </div>
+  <div class="turntable-tonearm" aria-hidden="true">
+  <span class="tonearm-pivot"></span>
+  <span class="tonearm-shaft"><span class="tonearm-head"><i></i></span></span>
+  </div>
+  <div class="turntable-readout">
+  <span class="power-indicator"></span>
+  <span id="turntableState">Ждёт пластинку</span>
+  </div>
+  <div class="turntable-controls">
+  <button class="dark-button put-record-button" id="putOnTurntable" type="button">Поставить на проигрыватель <span>↗</span></button>
+  <span>DIRECT DRIVE · 33⅓</span>
+  </div>
+  <span class="deck-screw screw-one"></span>
+  <span class="deck-screw screw-two"></span>
+  <span class="deck-screw screw-three"></span>
+  <span class="deck-screw screw-four"></span>
+  </div>
+  <div class="player-panel" aria-label="Аудиоплеер и список композиций">
+  <div class="player-album">
+  <p class="eyebrow">ВЫБРАННАЯ ПЛАСТИНКА</p>
+  <span class="player-album-artist" id="playerAlbumArtist">SIDE B</span>
+  <h3 id="playerAlbumTitle">Выбери альбом в карусели</h3>
+  </div>
+  <p class="player-status" id="playerStatus" role="status" aria-live="polite">Ищем официальные preview…</p>
+  <ol class="player-track-list" id="playerTrackList" aria-label="Доступные композиции" aria-live="polite"></ol>
+  <div class="audio-controls">
+  <div class="audio-current-track">
+  <div>
+  <span id="currentTrackTitle">Выбери композицию</span>
+  <small id="currentTrackArtist">Официальный preview из iTunes Store</small>
+  <a class="preview-source" id="previewSource" hidden target="_blank" rel="noopener noreferrer">Открыть в Apple Music ↗</a>
+  </div>
+  <div class="audio-transport">
+  <button class="transport-button" id="previousTrack" type="button" aria-label="Предыдущий трек" disabled>↶</button>
+  <button class="transport-button play-toggle" id="togglePlayback" type="button" aria-label="Воспроизвести" disabled>▶</button>
+  <button class="transport-button" id="nextTrack" type="button" aria-label="Следующий трек" disabled>↷</button>
+  </div>
+  </div>
+  <label class="progress-control">
+  <span class="visually-hidden">Позиция воспроизведения</span>
+  <input id="audioProgress" type="range" min="0" max="0" step="0.1" value="0" disabled>
+  </label>
+  <div class="audio-timing">
+  <span id="currentTime">0:00</span>
+  <span id="totalTime">0:00</span>
+  </div>
+  <label class="volume-control">
+  <span aria-hidden="true">VOL</span>
+  <input id="audioVolume" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Громкость">
+  <span aria-hidden="true">♪</span>
+  </label>
+  <audio id="previewAudio" preload="none"></audio>
+  </div>
+  </div>
+  </div>
+  </section>
+  <section class="catalog-section" id="catalog">
+  <div class="section-heading">
+  <div>
+  <p class="eyebrow">КОЛЛЕКЦИЯ SIDE B</p>
+  <h2>Найди свою <em>сторону.</em>
+  </h2>
+  </div>
+  <p class="section-note">От новых релизов до пластинок,<br>которые давно тебя ждали.</p>
+  </div>
+  <div class="catalog-tools">
+  <div class="categories" id="categories">
+  <button class="category active" data-category="Все">Все записи</button>
+  <button class="category" data-category="Новинки">Новинки</button>
+  <button class="category" data-category="Классика">Классика</button>
+  <button class="category" data-category="Инди">Инди</button>
+  <button class="category" data-category="Саундтреки">Саундтреки</button>
+  <button class="category" data-category="Used">Used</button>
+  </div>
+  <div class="filters">
+  <label class="search">
+  <span>⌕</span>
+  <input id="searchInput" type="search" placeholder="Исполнитель или альбом" aria-label="Поиск пластинок">
+  </label>
+  <select id="sortSelect" aria-label="Сортировка">
+  <option value="featured">Сначала выбранное</option>
+  <option value="price-up">Сначала дешевле</option>
+  <option value="price-down">Сначала дороже</option>
+  <option value="name">По названию</option>
+  </select>
+  </div>
+  </div>
+  <div class="results-line">
+  <span id="resultsCount">ПОДБОРКА</span>
+  <span>ЦЕНЫ В ТЕНГЕ · ₸</span>
+  </div>
+  <div class="product-grid" id="productGrid">
+  </div>
+  <div class="empty-state" id="emptyState" hidden>Пока ничего не нашлось. Попробуй другой запрос.</div>
+  </section>
+  <section class="quote-band" id="about">
+  <div class="quote-mark">“</div>
+  <p>Хорошая пластинка не торопится.<br>
+  <em>И ты тоже.</em>
+  </p>
+  <div class="quote-bottom">
+  <span>ЗАМЕДЛИСЬ. ПОСЛУШАЙ.</span>
+  <span>SIDE B — 2026</span>
+  </div>
+  </section>
+  <section class="request-section" id="request">
+  <div>
+  <p class="eyebrow">ОХОТА ЗА ЗВУКОМ</p>
+  <h2>Не нашёл?<br>
+  <em>Мы поищем.</em>
+  </h2>
+  <p>Напиши, какую пластинку давно ищешь. Проверим наличие у поставщиков и сообщим, что можем сделать.</p>
+  </div>
+  <button class="outline-button request-trigger" type="button" id="openRequest">Оставить запрос <span>↗</span>
+  </button>
+  </section>
+  </main>
+  <footer class="footer">
+  <a class="logo" href="#top">SIDE<span>B</span>
+  <i>®</i>
+  </a>
+  <p>Винил. Люди. Хороший звук.</p>
+  <span>© SIDE B, 2026</span>
+  </footer>
+  <div class="overlay" id="overlay" hidden>
+  </div>
+  <aside class="cart-panel" id="cartPanel" aria-label="Корзина" aria-hidden="true">
+  <div class="panel-head">
+  <div>
+  <p class="eyebrow">ТВОЯ ПОДБОРКА</p>
+  <h3>Корзина <span id="panelCount">(0)</span>
+  </h3>
+  </div>
+  <button class="close-button" id="closeCart" aria-label="Закрыть корзину">×</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+  </div>
+  <div class="cart-bottom">
+  <div class="total-line">
+  <span>Итого</span>
+  <strong id="cartTotal">0 ₸</strong>
+  </div>
+  <button class="dark-button checkout-button" id="checkoutButton">Перейти к оформлению <span>↗</span>
+  </button>
+  <small>Оплата и доставка согласуются после отправки заказа.</small>
+  </div>
+  </aside>
+  <dialog id="checkoutDialog" class="checkout-dialog">
+  <form id="checkoutForm">
+  <div class="dialog-head">
+  <div>
+  <p class="eyebrow">ПОСЛЕДНИЙ ШАГ</p>
+  <h3>Оформить заказ</h3>
+  </div>
+  <button type="button" class="close-button" id="closeCheckout" aria-label="Закрыть">×</button>
+  </div>
+  <p class="dialog-description">Оставь контакты — мы свяжемся, чтобы подтвердить наличие и способ доставки.</p>
+  <label>Имя<input name="customerName" required minlength="2" maxlength="80" placeholder="Как к тебе обращаться">
+  </label>
+  <label>Телефон<input name="phone" required type="tel" maxlength="30" placeholder="+7 777 000 00 00">
+  </label>
+  <label>Город<input name="city" required maxlength="80" placeholder="Город доставки">
+  </label>
+  <label>Комментарий <textarea name="comment" maxlength="500" rows="3" placeholder="Удобное время, пожелания…">
+  </textarea>
+  </label>
+  <div class="checkout-summary">
+  <span>Сумма заказа</span>
+  <strong id="checkoutTotal">0 ₸</strong>
+  </div>
+  <button class="dark-button checkout-button" type="submit">Отправить заказ <span>↗</span>
+  </button>
+  <p class="privacy-note">Демо-проект: заказ сохранится локально в JSON на сервере. Онлайн-оплата не подключена.</p>
+  </form>
+  </dialog>
+  <dialog id="requestDialog" class="checkout-dialog request-dialog">
+  <form id="requestForm">
+  <div class="dialog-head">
+  <div>
+  <p class="eyebrow">SIDE B / В ПОИСКАХ</p>
+  <h3>Найти редкость</h3>
+  </div>
+  <button type="button" class="close-button" id="closeRequest" aria-label="Закрыть">×</button>
+  </div>
+  <p class="dialog-description">Расскажи, какую пластинку ищешь. Проверим у поставщиков и напишем тебе, если найдём.</p>
+  <label>Имя<input name="name" required minlength="2" maxlength="80" autocomplete="name" placeholder="Как к тебе обращаться">
+  </label>
+  <label>Что ищем?<input name="record" required minlength="2" maxlength="180" placeholder="Исполнитель — альбом">
+  </label>
+  <label>Как с тобой связаться?<input name="contact" required minlength="5" maxlength="100" placeholder="Telegram или телефон">
+  </label>
+  <label>Дополнительно <textarea name="details" maxlength="700" rows="3" placeholder="Цвет винила, состояние, бюджет…">
+  </textarea>
+  </label>
+  <button class="dark-button checkout-button" type="submit">Отправить запрос <span>↗</span>
+  </button>
+  <p class="privacy-note">Заявка сохранится в базе магазина. Мы используем контакты только для ответа по этому запросу.</p>
+  </form>
+  </dialog>
+  <div class="toast" id="toast" role="status">
+  </div>
+  <script src="script.js">
+  </script>
+  </body>
+  </html>

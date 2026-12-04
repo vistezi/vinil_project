@@ -1,0 +1,8 @@
+{
+  "name": "side-b-vinyl-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Учебный каталог виниловых пластинок SIDE B с сохранением заказов в JSON",
+  "scripts": {"start": "node server.js"},
+  "engines": {"node": ">=18"}
+}
