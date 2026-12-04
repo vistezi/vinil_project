@@ -1801,3 +1801,168 @@ h1 em,h2 em,.quote-band em {
 .request-dialog input:invalid:not(:placeholder-shown) {
   border-color:#b65d42
 }
+
+/* ===== Design polish (2026-12) ===== */
+:root {
+  --muted:#6a685f;
+  --shadow-soft:0 18px 40px #29292314;
+  --ease:cubic-bezier(.2,.75,.25,1)
+}
+body {
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility
+}
+::selection {
+  background:var(--accent);
+  color:var(--white)
+}
+
+/* Readability: raise the smallest type sizes */
+.eyebrow { font-size:11px }
+.hero-text { font-size:15px; max-width:380px }
+.hero-foot,.results-line,.quote-bottom,.vinyl-controls,.player-album-artist,.vinyl-artist { font-size:11px }
+.section-note,.vinyl-heading>p,.turntable-heading>p { font-size:14px }
+.request-section>div>p:not(.eyebrow) { font-size:14px }
+.dark-button { font-size:13px }
+.category { font-size:12px }
+.search input,.filters select { font-size:13px }
+.product-artist,.product-format { font-size:11px }
+.product-title { font-size:16px }
+.product-price { font-size:14px }
+.product-tag { font-size:10px }
+.vinyl-album p { font-size:12px }
+.player-track-title { font-size:12px }
+.player-track-artist,.audio-current-track small,.preview-source { font-size:11px }
+.player-status,.dialog-description { font-size:12px }
+.checkout-dialog label { font-size:12px }
+.privacy-note,.cart-bottom small { font-size:11px }
+.cart-row p { font-size:12px }
+.cart-row h4 { font-size:14px }
+.toast { font-size:13px }
+.stage-caption { font-size:10px }
+
+/* Header: frosted glass */
+.site-header {
+  background-color:#eee8dcd9;
+  -webkit-backdrop-filter:saturate(1.4) blur(12px);
+  backdrop-filter:saturate(1.4) blur(12px);
+  transition:box-shadow .3s
+}
+.main-nav a {
+  position:relative;
+  padding:4px 0;
+  text-decoration:none!important
+}
+.main-nav a::after {
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:1px;
+  background:var(--accent);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .3s var(--ease)
+}
+.main-nav a:hover::after { transform:scaleX(1) }
+.cart-button { transition:background .2s,color .2s }
+.cart-button:hover { background:var(--ink); color:var(--paper) }
+
+/* Hero: depth and a gentle glow behind the record */
+.hero-art {
+  background:radial-gradient(circle at 50% 46%,#ece6d8 0,#ded8ca 55%,#d2cbbb 100%);
+  border-radius:4px;
+  box-shadow:var(--shadow-soft)
+}
+.record {
+  box-shadow:0 35px 60px #6d665870,0 0 0 10px #ffffff12,inset 0 0 40px #00000080
+}
+.record::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:conic-gradient(from 20deg,transparent 0 12%,#ffffff1c 18%,transparent 26% 62%,#ffffff14 70%,transparent 78%);
+  pointer-events:none
+}
+.record { position:relative }
+.hero-sticker { box-shadow:0 6px 14px #29292322; animation:sticker-float 6s ease-in-out infinite }
+@keyframes sticker-float {
+  50% { transform:rotate(7deg) translateY(-6px) }
+}
+.dark-button { border-radius:2px; transition:background .2s,transform .2s var(--ease),box-shadow .2s }
+.dark-button:hover { transform:translateY(-2px); box-shadow:0 10px 20px #b65d4240 }
+.dark-button:active { transform:translateY(0) }
+.dark-button span { transition:transform .25s var(--ease) }
+.dark-button:hover span { transform:translate(3px,-3px) }
+
+/* Catalog cards: lift on hover, softer corners, readable add button */
+.product-card { transition:transform .35s var(--ease) }
+.product-card:hover { transform:translateY(-6px) }
+.product-image {
+  border-radius:3px;
+  box-shadow:0 8px 20px #29292312;
+  transition:box-shadow .35s var(--ease)
+}
+.product-card:hover .product-image { box-shadow:0 22px 38px #2929232e }
+.quick-add {
+  opacity:0;
+  transform:translateY(8px) scale(.9);
+  transition:opacity .25s,transform .25s var(--ease),background .2s
+}
+.product-card:hover .quick-add,.quick-add:focus-visible { opacity:1; transform:none }
+@media(hover:none) { .quick-add { opacity:1; transform:none } }
+.category { border-radius:999px; transition:all .2s }
+.category.active { background:var(--ink); color:var(--paper) }
+.search:focus-within,.filters select:focus { border-color:var(--accent) }
+
+/* Carousel + player panel */
+.vinyl-carousel { border-radius:6px; box-shadow:var(--shadow-soft) }
+.carousel-arrow { border-radius:50% }
+.player-panel { border-radius:6px }
+.turntable-deck { box-shadow:0 34px 60px #29292340,inset 0 1px 1px #ffffff48 }
+
+/* Quote band: subtle texture */
+.quote-band {
+  background:radial-gradient(circle at 85% 20%,#587060 0,var(--green) 55%,#3b4e40 100%)
+}
+
+/* Dialogs and cart */
+.checkout-dialog {
+  border-radius:8px;
+  box-shadow:0 30px 70px #00000055
+}
+.checkout-dialog[open] { animation:dialog-in .35s var(--ease) }
+@keyframes dialog-in {
+  from { opacity:0; transform:translateY(16px) scale(.98) }
+}
+.checkout-dialog::backdrop { -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px) }
+.checkout-dialog input,.checkout-dialog textarea { border-radius:3px; transition:border-color .2s,box-shadow .2s }
+.checkout-dialog input:focus,.checkout-dialog textarea:focus { box-shadow:0 0 0 3px #b65d4222 }
+.cart-panel { box-shadow:-20px 0 50px #00000030 }
+
+/* Accessibility: clear keyboard focus */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:3px
+}
+
+/* Scroll reveal (class added by script.js) */
+.reveal {
+  opacity:0;
+  transform:translateY(26px);
+  transition:opacity .8s var(--ease),transform .8s var(--ease)
+}
+.reveal.is-visible { opacity:1; transform:none }
+@media(prefers-reduced-motion:reduce) {
+  .reveal { opacity:1; transform:none }
+  .hero-sticker { animation:none }
+}
+@media(max-width:680px) {
+  .hero-text { font-size:14px }
+  .product-title { font-size:13px }
+  .product-artist,.product-format { font-size:10px }
+}
+.search input { width:210px }
+@media(max-width:680px) { .search input { width:100% } }

@@ -483,3 +483,18 @@ document.getElementById('openRequest').addEventListener('click',()=>requestDialo
 document.getElementById('closeRequest').addEventListener('click',()=>requestDialog.close());
 document.getElementById('requestForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const submit=form.querySelector('[type=submit]');submit.disabled=true;submit.textContent='Отправляем…';const payload={name:form.elements.name.value.trim(),record:form.elements.record.value.trim(),contact:form.elements.contact.value.trim(),details:form.elements.details.value.trim()};try{const response=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось отправить запрос');form.reset();requestDialog.close();notify(`Запрос ${data.requestId} сохранён. Напишем тебе!`)}catch(err){notify(err.message==='Failed to fetch'?'Сервер не запущен. Запусти npm start.':err.message)}finally{submit.disabled=false;submit.innerHTML='Отправить запрос <span>↗</span>'}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart();if(!document.querySelector('dialog[open]')&&!document.getElementById('cartPanel').classList.contains('open')&&!e.target.matches('input,textarea,select,[contenteditable="true"]')){if(e.key==='ArrowLeft')moveVinyl(-1);if(e.key==='ArrowRight')moveVinyl(1)}});renderProducts();renderCart();
+
+/* Scroll reveal animation */
+(function () {
+  const targets = document.querySelectorAll('.hero-copy, .vinyl-heading, .vinyl-carousel, .turntable-heading, .turntable-layout, .section-heading, .catalog-tools, .quote-band p, .request-section > div');
+  if (!('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  targets.forEach((el) => { el.classList.add('reveal'); observer.observe(el); });
+})();
