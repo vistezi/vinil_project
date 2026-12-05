@@ -1,2 +1,7 @@
 .env
 node_modules/
+.hallmark/
+# customer data and uploads live on the server, not in git
+data/orders.json
+data/requests.json
+uploads/
