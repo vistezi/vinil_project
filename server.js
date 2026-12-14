@@ -135,6 +135,7 @@ const mimeTypes = {
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.png': 'image/png',
 };
 
 function readJson(filePath) {
@@ -397,6 +398,8 @@ const PUBLIC_FILES = {
   '/index.html': 'index.html',
   '/styles.css': 'styles.css',
   '/script.js': 'script.js',
+  '/favicon.svg': 'favicon.svg',
+  '/apple-touch-icon.png': 'apple-touch-icon.png',
   '/admin': 'admin.html',
   '/admin/': 'admin.html',
   '/admin.html': 'admin.html',
